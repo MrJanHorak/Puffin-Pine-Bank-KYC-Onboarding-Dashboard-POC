@@ -29,6 +29,65 @@ For policy search set KYC_POLICY_SEARCH=azure, AZURE_SEARCH_ENDPOINT, AZURE_SEAR
 
 Start with `python app.py` and open http://127.0.0.1:8080. If the port is busy, set `$env:PORT = '8081'` before starting. Stop the server with Ctrl+C. Restart after editing .env. The browser never receives the keys. .env, the local case database and review-case state are ignored by Git; if you choose a custom ONBOARDING_DB path inside the repo, ignore that file as well.
 
+## Facilitator walkthrough: before and after
+
+Use this walkthrough to compare the fictional current process with an illustrative assisted workflow. Allow about 20–25 minutes, plus five minutes for the optional document exercise. The cases and policy are synthetic; human review and a separate decision remain necessary throughout.
+
+### Before class
+
+1. Start the POC and open it on the demonstration VM. Run checks for `SPECIMEN-APP-5001`, `SPECIMEN-APP-5192`, and `SPECIMEN-APP-5155` and confirm their outcomes match the table below. Local edits and previous review actions can affect what the class sees.
+2. On 5001, confirm policy sources are returned and **Generate case summary** works. Rehearse a specific **Ask about policy** question separately: it uses a different Gemini request from the case summary. If it is unavailable, you can still expand and discuss the retrieved policy sources and use the case summary.
+3. If using the document exercise, rehearse 5201 and check its existing review state. Review edits and attached supporting records persist locally.
+4. Open the separate [pre-AI dashboard](https://github.com/MrJanHorak/Puffin-Pine-Bank-KYC-PreAI-Onboarding-Dashboard-Example), using its `dist/index.html`. Its queue's **Reset workspace** control removes that browser's saved changes.
+
+### Specimens to use
+
+Expected outcomes below refer to the unmodified fixtures. Run checks to see the current result.
+
+| Application | Teaching point | Expected result |
+| --- | --- | --- |
+| `SPECIMEN-APP-5001` | A straightforward case, screening each relevant party, and an AI summary | No flags; the included example screens the company and four people. |
+| `SPECIMEN-APP-5192` | Missing evidence and a held case | Missing data: proof of address is missing. |
+| `SPECIMEN-APP-5155` | Multiple reasons and compliance review | Compliance review for PEP and high-risk jurisdiction reasons; proof of address is also stale. |
+| `SPECIMEN-APP-5150` | Complex ownership | Compliance review for ownership through two intermediate companies. |
+| `SPECIMEN-APP-5201` | Document evidence and human review | Initially pending: address extraction requires review and other required evidence is missing. |
+
+Additional examples: `SPECIMEN-APP-5191` has a high-risk jurisdiction; `SPECIMEN-APP-5061` has declared ownership totaling 101%; and `SPECIMEN-APP-5097` has no beneficial owner identified at the course's threshold.
+
+### 1. Experience the current process (4 minutes)
+
+In the pre-AI dashboard, open **Northshore Trading Ltd** in the application queue. In **Documents**, show the missing proof of business address, record a follow-up note, and open **Activity**. In **Document library**, compare the current and superseded **Beneficial owners** policy versions. Ask: “What information does the analyst need, where does it live, and who needs to act next?” The note is local; it does not contact the applicant.
+
+The pre-AI queue cases are separate examples from the numbered POC cases. The Halden documents in its library are the CASE-A pack linked to POC application 5201; they are not evidence for the pre-AI queue cases.
+
+### 2. Run a straightforward case (5 minutes)
+
+In this POC, search the application queue for `SPECIMEN-APP-5001` and open it. Select **Run checks**, expand **Check results**, and show the no-flags outcome and each party's screening result. Expand **Show recorded tool steps**, then inspect the returned **Policy sources**. Select **Generate case summary** and compare the advisory answer with the case and policy evidence.
+
+Ask: “Which checks were performed, what evidence supports the summary, and what remains for the analyst?” No flags is not an approval. Optionally enter an **Analyst review** note and select **Mark checks reviewed** after generating the summary: generating a summary runs fresh checks, making an earlier review no longer current.
+
+### 3. Show missing evidence (3 minutes)
+
+Open `SPECIMEN-APP-5192` and select **Run checks**. Show the missing proof-of-address reason and pending status. A summary is held when required evidence is missing. Ask: “What can the system identify here, and who must obtain and verify the evidence?” The POC does not request or create the missing document.
+
+### 4. Show compliance review (4 minutes)
+
+Open `SPECIMEN-APP-5155` and select **Run checks**. Show the PEP and high-risk jurisdiction reasons, the review records, and any relevant policy sections. Enter a fictional review note such as “Review jurisdiction risk and PEP evidence,” select **Acknowledge** or **Escalate**, and show the recorded action. Ask: “What context should accompany the handoff so the reviewer can investigate?” Actions are recorded locally; they do not assign or notify a reviewer, clear a match, or decide the application.
+
+### 5. Trace complex ownership (3 minutes)
+
+Open `SPECIMEN-APP-5150` and run checks. Inspect the complex-ownership reason and the displayed ownership chain. Ask: “What would an analyst need to establish the ultimate owners, and which source would be authoritative?”
+
+### 6. Optional: inspect supporting documents (5 minutes)
+
+Open `SPECIMEN-APP-5201`, run checks, and select **Review supporting documents**. Open a source and compare it with an extracted field. Point out the low-confidence address fields and missing evidence. If rehearsed, record a reviewed value and rerun checks to show how a review edit makes the earlier result stale. The invented supplemental record can be attached and then explicitly reviewed; it is not an official identity or registry record. This document flow draws on Day 12 components and is an extension beyond the first ten days, not a claim that the full document pipeline is implemented.
+
+### Ask about policy
+
+After running a case, try a focused question such as “What does the policy say about reviewing politically exposed persons?” Expand the returned sections and compare the answer with its citations. This feature searches policy text; a broad question like “What is still open?” can retrieve unrelated sections. Use the case results and summary to discuss the case's state. Search relevance and model reasoning still require human review.
+
+Close by asking: “Which parts of this workflow are deterministic, where is the model helping, and where must a person remain responsible?” Dashboard and report counts represent checks recorded locally, not measured bank performance.
+
 ## Using the workspace
 
 Choose an application in the queue and select **Run checks** in the case view. The included applications.csv contains 200 original application records, numbered SPECIMEN-APP-5001 through SPECIMEN-APP-5200. One additional synthetic application, SPECIMEN-APP-5201, is assembled from the CASE-A document pack without changing the original course CSVs. For example:
